@@ -9,3 +9,4 @@ The public edition uses an avatar, reviewed gallery images and redacted planning
 Source revision: `d3cc086e03ba2390f2c0140385ec984b10f91005`.
 
 # https://dinara-portfolio-rouge.vercel.app/
+# https://dinara-portfolio.freedev.app/
