@@ -293,10 +293,13 @@ dialog button{position:absolute;top:9px;right:9px;display:grid;place-items:cente
 }
 @media (max-width:1130px){:root{--rail:136px;--horizontal:22px}.rail{left:16px;width:112px}.home-bento{min-height:505px}.bento-copy{padding:17px}.who .eyebrow{left:17px;top:17px}}
 @media (max-width:880px), (max-height:540px) and (pointer:coarse){
-  :root{--rail:0px;--horizontal:clamp(13px,3vw,27px);--radius:19px}
+  :root{--rail:0px;--horizontal:clamp(13px,3vw,27px);--radius:19px;overflow-x:clip}
   .rail{display:none}
+  body{overflow-x:clip}
   main{margin-inline:auto}
-  .topbar{left:var(--horizontal);right:var(--horizontal);transform:none;justify-content:space-between}
+  .topbar{left:var(--horizontal);right:var(--horizontal);max-width:calc(100vw - var(--horizontal) - var(--horizontal));transform:none;justify-content:space-between}
+  .wordmark{min-width:0;overflow:hidden}
+  .top-actions{flex:none}
   .mobile-nav{display:block;position:sticky;top:66px;margin:66px var(--horizontal) 0;z-index:7;width:max-content;background:var(--paper);border:1px solid var(--edge);border-radius:10px}
   .mobile-nav summary{padding:4px 10px;min-height:36px;display:flex;align-items:center;gap:5px;font-size:.77rem;list-style:none}
   .mobile-nav summary::-webkit-details-marker{display:none}
