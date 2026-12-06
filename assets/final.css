@@ -166,8 +166,8 @@ main{width:min(calc(100% - var(--rail) - var(--horizontal)*2),1400px);margin-inl
 .case-image-options a[aria-current=true]{border-color:var(--accent);color:var(--accent)}
 .case-image-options a:hover,.hobby-controls button:not(:disabled):hover{background:var(--raised)}
 .enhanced .case-controls{position:sticky;top:var(--case-bar-top);z-index:3;width:max-content;margin-inline-start:auto}
-.hobby-sequence{display:grid;gap:clamp(37px,7vw,110px);overflow:hidden}
-.hobby{position:relative;padding-block:24px;border-top:1px solid var(--edge)}
+.hobby-sequence{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(37px,7vw,110px);overflow:hidden}
+.hobby{position:relative;min-width:0;padding-block:24px;border-top:1px solid var(--edge)}
 .hobby h3{font-size:clamp(1.7rem,3.4vw,3.6rem)}
 .hobby h3 svg{display:inline-block;width:.73em;height:.73em;margin-inline-end:.35em;color:var(--accent)}
 .hobby-intro{max-width:68ch}
@@ -210,9 +210,9 @@ main{width:min(calc(100% - var(--rail) - var(--horizontal)*2),1400px);margin-inl
 .folio-card strong{font-size:clamp(1.45rem,3.1vw,2.65rem);line-height:1;letter-spacing:-.07em}
 .folio-card small{font:clamp(.59rem,1.1vw,.73rem)/1.4 var(--mono);margin-top:5px}
 .folio-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent calc(var(--badge-glint,52%) - 14%),#f1ffdf19 var(--badge-glint,52%),transparent calc(var(--badge-glint,52%) + 13%))}
-dialog{padding:0;border:1px solid var(--edge);border-radius:18px;background:var(--paper);color:var(--ink);max-width:min(94vw,1150px);max-height:90svh}
+dialog{padding:0;border:1px solid var(--edge);border-radius:18px;background:var(--paper);color:var(--ink);min-width:min(240px,94vw);min-height:56px;max-width:min(94vw,1150px);max-height:90vh;max-height:90dvh;overscroll-behavior:contain}
 dialog::backdrop{background:#080d0adc}
-dialog img{max-height:86svh;object-fit:contain}
+dialog img{margin-inline:auto;max-height:86vh;max-height:86dvh;object-fit:contain}
 dialog button{position:absolute;top:9px;right:9px;display:grid;place-items:center;min-height:44px;min-width:44px;border:1px solid var(--edge);border-radius:10px;background:var(--bg)}
 .opening{display:none}
 .intro-running .opening{position:fixed;z-index:20;inset:0;display:grid;place-content:center;justify-items:center;gap:clamp(10px,2vh,18px);text-align:center;padding:20px;background:radial-gradient(ellipse at 50% 60%,#18211a,#0e100f 67%);color:#edf0ec}
@@ -292,7 +292,7 @@ dialog button{position:absolute;top:9px;right:9px;display:grid;place-items:cente
   .bento:hover::before{opacity:1}
 }
 @media (max-width:1130px){:root{--rail:136px;--horizontal:22px}.rail{left:16px;width:112px}.home-bento{min-height:505px}.bento-copy{padding:17px}.who .eyebrow{left:17px;top:17px}}
-@media (max-width:880px){
+@media (max-width:880px), (max-height:540px) and (pointer:coarse){
   :root{--rail:0px;--horizontal:clamp(13px,3vw,27px);--radius:19px}
   .rail{display:none}
   main{margin-inline:auto}
@@ -325,6 +325,24 @@ dialog button{position:absolute;top:9px;right:9px;display:grid;place-items:cente
   .home-actions .button svg{width:13px;height:13px}
   .bento-copy>p:not(.eyebrow){font-size:.75rem}
   .case-with-image{align-content:start}
+}
+@media (max-width:700px), (max-height:540px) and (pointer:coarse){
+  html{scroll-padding-top:114px}
+  .mobile-nav summary{min-height:44px}
+  .mobile-nav nav{max-height:calc(100vh - 122px);max-height:calc(100dvh - 122px);overflow-y:auto}
+  .enhanced .case-panel{position:relative;top:auto}
+  .case-panel::after{display:none}
+  .case-panel,.case-with-image{align-content:start;min-height:0}
+  .case-fig,.case-copy{translate:none}
+  .case-visual,.case-visual:is(:hover,:focus-visible){transform:none}
+  .case-image-options a,.hobby-controls button{min-width:44px;min-height:44px}
+  .hobby-scroll{mask-image:none;scroll-padding-inline:4px;overscroll-behavior-x:contain}
+  .hobby .hobby-film[data-drift]{padding:4px 4px 10px;transform:none}
+  .hobby-film figure{flex-basis:88%;scroll-snap-align:start}
+  .hobby-film figure:only-child{flex-basis:100%}
+  .hobby-film figure a img,.hobby-film figure a:is(:hover,:focus-visible) img{height:clamp(200px,70vw,390px);translate:none;transform:none}
+  dialog{max-width:calc(100vw - 24px);max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px)}
+  dialog img{max-height:calc(100vh - 30px);max-height:calc(100dvh - 30px)}
 }
 @media (max-width:350px){.wordmark i{display:none}.theme{min-width:32px;padding-inline:6px}.lang a{padding-inline:4px}.home-actions .button svg{display:none}}
 @media (prefers-reduced-motion:reduce){

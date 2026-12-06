@@ -50,7 +50,7 @@ function animateYears(reduction) {
   }
 }
 
-export function setupSectionMotion(reduction) {
+export function setupSectionMotion(reduction, compact) {
   const rise = [...document.querySelectorAll('[data-rise]')];
   const map = document.querySelector('.map');
   const home = map.closest('.home');
@@ -109,6 +109,7 @@ export function setupSectionMotion(reduction) {
       }
     }
 
+    if (compact.matches) return;
     for (const film of films) {
       const box = film.parentElement.getBoundingClientRect();
       if (box.bottom <= 0 || box.top >= view) continue;

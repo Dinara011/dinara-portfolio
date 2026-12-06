@@ -4,6 +4,7 @@ import { setupSectionMotion, writeSignature } from './section-motion.js';
 const root = document.documentElement;
 const reduction = matchMedia('(prefers-reduced-motion: reduce)');
 const fine = matchMedia('(hover: hover) and (pointer: fine)');
+const compact = matchMedia('(max-width: 700px), (max-height: 540px) and (pointer: coarse)');
 const sections = [...document.querySelectorAll('main > section[id]')];
 const nav = [...document.querySelectorAll('.rail a,.mobile-nav nav a')];
 const theme = document.querySelector('[data-theme-toggle]');
@@ -16,7 +17,7 @@ const caseCount = cases.querySelector('.case-count');
 const positionKey = 'portfolio.position';
 const clamp = (number, min, max) => Math.min(max, Math.max(min, number));
 const triggerCard = attachCard(document.querySelector('[data-card-stage]'), reduction);
-const measureSections = setupSectionMotion(reduction);
+const measureSections = setupSectionMotion(reduction, compact);
 let active = sections[0];
 let currentPanel = -1;
 let pending = 0;
@@ -73,10 +74,12 @@ function updatePanel(index) {
 
 function sizeCases() {
   cases.style.setProperty('--case-controls-height', caseControls.offsetHeight + 'px');
+  const flatOffset = (parseFloat(getComputedStyle(caseControls).top) || 0) + caseControls.offsetHeight + 14;
   casePositions = panels.map(panel => {
     panel.style.setProperty('--case-height', panel.offsetHeight + 'px');
     const top = Number.parseFloat(getComputedStyle(panel).top);
-    return Number.isFinite(top) ? top : Math.min(150, innerHeight * .28);
+    if (Number.isFinite(top)) return top;
+    return compact.matches ? flatOffset : Math.min(150, innerHeight * .28);
   });
   measureSoon();
 }
@@ -97,7 +100,7 @@ function measure() {
   }
   const anchorTops = caseAnchors.map(anchor => anchor.getBoundingClientRect().top);
   const caseIndex = anchorTops.findLastIndex((top,index) => top <= casePositions[index] + 4);
-  if (!reduction.matches) {
+  if (!reduction.matches && !compact.matches) {
     for (const [index,panel] of panels.entries()) {
       const top = anchorTops[index];
       if (top > innerHeight + 80) continue;
@@ -118,6 +121,7 @@ function measureSoon() {
 
 for (const event of ['scroll','hashchange','pageshow']) addEventListener(event,measureSoon,{passive:true});
 addEventListener('resize', sizeCases, {passive:true});
+compact.addEventListener('change', sizeCases);
 caseControls.hidden = false;
 for (const button of caseButtons) button.addEventListener('click', () => {
   if (button.getAttribute('aria-disabled') === 'true') return;
@@ -125,7 +129,7 @@ for (const button of caseButtons) button.addEventListener('click', () => {
   goToCase(next, reduction.matches ? 'instant' : 'smooth');
 });
 cases.addEventListener('focusin', event => {
-  if (reduction.matches || !event.target.matches(':focus-visible')) return;
+  if (compact.matches || reduction.matches || !event.target.matches(':focus-visible')) return;
   const panel = event.target.closest('.case-panel');
   if (!panel) return;
   const panelIndex = panels.indexOf(panel);
@@ -227,15 +231,17 @@ for (const visual of caseVisuals) {
   });
 }
 const dialog = document.querySelector('[data-image-dialog]');
+const fullSizeImage = dialog.querySelector('img');
 const plainClick = event => !event.button && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 dialog.querySelector('[data-close]').addEventListener('click',() => dialog.close());
+dialog.addEventListener('close', () => {
+  if (!dialog.open) fullSizeImage.removeAttribute('src');
+});
 for (const control of document.querySelectorAll('[data-preview]')) control.addEventListener('click', event => {
   if (!plainClick(event) || typeof dialog.showModal !== 'function') return;
   event.preventDefault();
-  const source = control.querySelector('img');
-  const target = dialog.querySelector('img');
-  target.src = source.src;
-  target.alt = source.alt;
+  fullSizeImage.src = control.href;
+  fullSizeImage.alt = control.querySelector('img').alt;
   dialog.showModal();
 });
 
@@ -249,6 +255,7 @@ for (const gallery of document.querySelectorAll('[data-case-gallery]')) {
     event.preventDefault();
     preview.href = link.href;
     preview.setAttribute('aria-label',link.dataset.previewLabel);
+    photo.loading = 'eager';
     photo.src = link.href;
     photo.alt = link.dataset.alt;
     caption.textContent = link.dataset.caption;
@@ -265,11 +272,31 @@ for (const gallery of document.querySelectorAll('[data-case-gallery]')) {
   });
 }
 
-for (const gallery of document.querySelectorAll('[data-hobby-gallery]')) {
+const galleries = [...document.querySelectorAll('[data-hobby-gallery]')];
+if ('IntersectionObserver' in window) {
+  const preparePhotos = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      // Load the approaching row so the next photo is ready when the visitor swipes.
+      for (const photo of target.querySelectorAll('img[loading="lazy"]')) photo.loading = 'eager';
+      preparePhotos.unobserve(target);
+    }
+  }, {rootMargin:'240px 0px'});
+  function observeMobileGalleries() {
+    if (compact.matches) {
+      for (const gallery of galleries) preparePhotos.observe(gallery);
+    } else {
+      preparePhotos.disconnect();
+    }
+  }
+  observeMobileGalleries();
+  compact.addEventListener('change',observeMobileGalleries);
+}
+for (const gallery of galleries) {
   const scroll = gallery.querySelector('.hobby-scroll');
   const controls = gallery.querySelector('.hobby-controls');
   const buttons = [...controls.querySelectorAll('button')];
-  const first = scroll.querySelector('figure');
+  const figures = [...scroll.querySelectorAll('figure')];
   function sync() {
     const end = scroll.scrollWidth - scroll.clientWidth;
     controls.hidden = end <= 2;
@@ -277,7 +304,7 @@ for (const gallery of document.querySelectorAll('[data-hobby-gallery]')) {
     buttons[1].disabled = scroll.scrollLeft >= end - 2;
   }
   for (const button of buttons) button.addEventListener('click', () => {
-    const step = first.getBoundingClientRect().width + 14;
+    const step = figures[1] ? figures[1].offsetLeft - figures[0].offsetLeft : scroll.clientWidth;
     scroll.scrollBy({left:step*Number(button.dataset.hobbyStep),behavior:reduction.matches ? 'instant' : 'smooth'});
   });
   scroll.addEventListener('scroll',sync,{passive:true});
