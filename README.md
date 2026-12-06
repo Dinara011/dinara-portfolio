@@ -7,3 +7,5 @@ To preview, run `python3 -m http.server 8000` here and open `http://localhost:80
 The public edition uses an avatar, reviewed gallery images and redacted planning screenshots. Contact uses the embedded Google Form.
 
 Source revision: `d3cc086e03ba2390f2c0140385ec984b10f91005`.
+
+# https://dinara-portfolio-rouge.vercel.app/
