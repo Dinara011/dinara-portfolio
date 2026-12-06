@@ -1,3 +1,5 @@
+@font-face{font-family:Onest;src:url("onest.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Plex;src:url("ibm-plex-mono.woff2") format("woff2");font-weight:400;font-display:swap}
 :root{
   color-scheme:dark;--bg:#141618;--paper:#1d2022;--raised:#25282b;--ink:#f7f8f4;--quiet:#b2b8b2;
   --edge:#444b47;--accent:#b6ef91;--accent-ink:#182315;--wash:#b6ef9116;--radius:24px;--rail:184px;
